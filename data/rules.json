@@ -4,5 +4,11 @@
    {"t":"OAK DALE RD INTERSECTION (Cutler Rd & Oak Dale Rd): EOG-controlled. Stop signs are covered and a flagger is on site. Slow-roll through at 10 MPH on the flagger's signal. The 10 MPH zone starts here.","added":"2026-11-12","temp":true,"from":"EOG vendor call 11/12/2026 (called \"Oakmont\" on the call); Cutler Rd & Oak Dale Rd and 10 MPH slow-roll: Rick 11/14/2026 (EOG clarification)","until":"2026-12-01"},
    {"t":"LEASE ROAD: 10 MPH absolute max.","added":"2026-11-12","temp":false,"from":"EOG vendor call 11/12/2026"},
    {"t":"ON PAD: 5 MPH max.","added":"2026-11-14","temp":false,"from":"EOG Speed Limits, Ditka TCP (pdfs/fracs/ditka-tcp.pdf)"}
+  ]},
+"eog-griffeth-folsam":{"name":"EOG Griffeth + Folsam pads (Center Twp, Carroll Co)","rules":[
+   {"t":"SR 39 (Roswell Rd SW) ONLY to get in and out of the Griffeth and Folsam pads.","added":"2026-12-04","temp":false,"from":"EOG Folsam Pad driving directions 12/4/2026 (pdfs/eog/folsam-pad-directions-12-4-26.pdf)"},
+   {"t":"FOLSAM: go up the GRIFFETH LEASE ROAD off SR 39 to TR 147A (Folsam Rd NW). Do NOT turn onto Folsam Rd straight off SR 39 - that end of Folsam Rd is NO EOG TRAFFIC.","added":"2026-12-04","temp":false,"from":"EOG Folsam Pad driving directions 12/4/2026 (pdfs/eog/folsam-pad-directions-12-4-26.pdf)"},
+   {"t":"NO STAGING on SR 39 (Roswell Rd SW) or TR 147A (Folsam Rd NW). Traffic control may be set up at busy times.","added":"2026-12-04","temp":false,"from":"EOG Folsam Pad driving directions 12/4/2026 (pdfs/eog/folsam-pad-directions-12-4-26.pdf)"},
+   {"t":"Stay on EOG-approved roads even when empty. No jake brakes, slow down, respect the neighbors. Don't follow phone GPS off the route - questions go to your EOG contact.","added":"2026-12-04","temp":false,"from":"EOG Folsam Pad driving directions 12/4/2026 (pdfs/eog/folsam-pad-directions-12-4-26.pdf)"}
   ]}
 }
