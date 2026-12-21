@@ -588,7 +588,7 @@ window.TITAN_PADS=(function(){
 let DATA = [];            // the pad cards: data/pads/*.json via TITAN_PADS (<head>), set up in bootData()
 let DATA_READY = false;
 let paintCustTiles = () => {};   // the customer picker's tiles and counts (needs the cards)
-const VERSION = "v33.8 — Dec 2026";
+const VERSION = "v33.9 — Dec 2026";
 // version moved out of header; visible on About page via page source
 
 const LOGOS = {
@@ -1929,7 +1929,8 @@ function loadTnet(){
     const n = j.nodes.length/2, lat = new Float64Array(n), lon = new Float64Array(n), adj = Array.from({length:n}, ()=>[]);
     for(let i=0; i<n; i++){ lat[i] = j.nodes[2*i]/1e5; lon[i] = j.nodes[2*i+1]/1e5; }
     j.links.forEach((l, i)=>{ adj[l[0]].push(i); adj[l[1]].push(i); });
-    return TNET = {lat, lon, adj, links:j.links, names:j.names, generated:j.generated};
+    return TNET = {lat, lon, adj, links:j.links, names:j.names, generated:j.generated,
+                   forks:j.forks || null, fork_lam:j.fork_lam || 8000, fork_min:j.fork_min || 5};
   }).catch(e=>{ TNETLOAD = null; throw e; });
   return TNETLOAD;
 }
@@ -1944,6 +1945,24 @@ function tLine(N, i){
 // v33.2: links[i][7] = one-way (trucknet.json, truck_net.py): 0 both ways, 1 only first -> second junction, -1 only
 // second -> first. Interstates, trunk highways and ramps are one road per direction; each goes the way trucks drive it.
 function tCanGo(l, from){ const ow = l[7] || 0; return !ow || (ow > 0 ? from === l[0] : from === l[1]); }
+// v33.9 (Rick 12/21, "Clearwater 3 is messed up"): at a fork, go the way most trips to that pad went. The route went
+// by drive time alone, so from Lodge / Circle Oaks it took Sligo Rd > Birmingham Rd North to Clearwater 3, where the
+// drivers run SR 258 > US 36 > I-77 South. trucknet.json `forks` = {id: [directed link, trips, ...]} (titan-dispatch
+// tools/route-miner/dest_roads.py, weekly; a directed link is 2 * link + 0 driven from its first junction to its
+// second, + 1 the other way): how many trips to that pad left each fork by each road. Leaving by any road but the
+// busiest costs fork_lam * ln(busiest / trips) more - a road no trip to the pad took from there is all but ruled out,
+// an even split costs nothing and drive time decides. Junctions no trip to the pad went through: as before.
+// -> Float64Array of extra cost per directed link, or null (a pad with too few trips: the plain route)
+function tForkPen(N, id){
+  const f = N.forks && N.forks[id]; if(!f || !f.length) return null;
+  const n = new Map(), best = new Map(), from = s => { const l = N.links[s>>1]; return s&1 ? l[1] : l[0]; };
+  for(let k=0; k<f.length; k+=2){ n.set(f[k], f[k+1]); const u = from(f[k]); if(f[k+1] > (best.get(u) || 0)) best.set(u, f[k+1]); }
+  const pen = new Float64Array(N.links.length*2);
+  best.forEach((b, u)=>{ if(b < N.fork_min) return;
+    for(const i of N.adj[u]){ const l = N.links[i]; if(l[0] === l[1]) continue;
+      const s = 2*i + (l[0]===u ? 0 : 1), c = n.get(s) || 0; if(c < b) pen[s] = N.fork_lam*Math.log(b/Math.max(c, .5)); } });
+  return pen;
+}
 // cheapest way from every junction to dest (Dijkstra with a binary heap); via[u] = the link to take from u
 function tTree(N, dest, cfg, id){
   const n = N.lat.length, dist = new Float64Array(n).fill(Infinity), via = new Int32Array(n).fill(-1), h = [];
@@ -1959,14 +1978,16 @@ function tTree(N, dest, cfg, id){
   const pop = ()=>{ const top = h[0], last = h.pop(); if(h.length){ h[0] = last; let i = 0;
     for(;;){ const a = 2*i+1, b = a+1; let m = i; if(a < h.length && h[a][0] < h[m][0]) m = a; if(b < h.length && h[b][0] < h[m][0]) m = b;
              if(m === i) break; [h[m], h[i]] = [h[i], h[m]]; i = m; } } return top; };
+  const pen = tForkPen(N, id);                               // v33.9: the way most trips to this pad went
   dist[dest] = 0; push(0, dest);
   while(h.length){
     const [c, u] = pop(); if(c > dist[u]) continue;
-    for(const i of N.adj[u]){ const l = N.links[i], v = l[0]===u ? l[1] : l[0], nc = c + (cost ? cost[i] : l[4]);
+    for(const i of N.adj[u]){ const l = N.links[i], v = l[0]===u ? l[1] : l[0];
       if(!tCanGo(l, v)) continue;                              // searching back from the pad: the truck drives v -> u
+      const nc = c + (cost ? cost[i] : l[4]) + (pen ? pen[2*i + (l[0]===v ? 0 : 1)] : 0);
       if(nc < dist[v]){ dist[v] = nc; via[v] = i; push(nc, v); } }
   }
-  return {dest, dist, via, id: cfg ? id : null};
+  return {dest, dist, via, id: cfg || pen ? id : null};
 }
 function pathLen(p){ let m = 0; for(let i=1; i<p.length; i++) m += distM(p[i-1][0], p[i-1][1], p[i][0], p[i][1]); return m; }
 // the route from `me` (lat, lon) to dest: join the nearest truck road at the nearest point, then head for whichever
@@ -2082,11 +2103,14 @@ function tnavShow(d, me, infoEl){
   return loadTnet().then(N=>{
     const A = APPROACHES[d._id], end = A && A.entrance ? A.entrance : (d.lat && d.lon ? [d.lat, d.lon] : null);
     if(!end) return null;
-    const cfg = tncFor(N, d._id);
+    let cfg = tncFor(N, d._id);
+    // v33.9: a confirmed arrival point miles from the pad is a bad one (Clearwater 3's was 11 miles east, 11/28-12/21)
+    if(cfg && distM(end[0], end[1], N.lat[cfg.dest], N.lon[cfg.dest]) > 2500) cfg = null;
     let dest = 0, bd = Infinity;
     if(cfg) dest = cfg.dest;                                  // where the confirmed trucks arrive
     else for(let i=0; i<N.lat.length; i++){ const x = distM(end[0], end[1], N.lat[i], N.lon[i]); if(x < bd){ bd = x; dest = i; } }
-    if(!TTREE || TTREE.dest !== dest || TTREE.id !== (cfg ? d._id : null)) TTREE = tTree(N, dest, cfg, d._id);
+    const own = cfg || (N.forks && N.forks[d._id] && N.forks[d._id].length) ? d._id : null;   // a tree built for this pad alone
+    if(!TTREE || TTREE.dest !== dest || TTREE.id !== own) TTREE = tTree(N, dest, cfg, d._id);
     const r = tRoute(N, TTREE, me);
     if(!r) return null;
     vnStop(); tnavDraw(r, me); TNAV_ID = d._id;
