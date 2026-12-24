@@ -588,7 +588,7 @@ window.TITAN_PADS=(function(){
 let DATA = [];            // the pad cards: data/pads/*.json via TITAN_PADS (<head>), set up in bootData()
 let DATA_READY = false;
 let paintCustTiles = () => {};   // the customer picker's tiles and counts (needs the cards)
-const VERSION = "v33.9 — Dec 2026";
+const VERSION = "v34.0 — Dec 2026";
 // version moved out of header; visible on About page via page source
 
 const LOGOS = {
@@ -950,7 +950,7 @@ function body(d){
     const wl = d.wells.length;
     h += '<div class="wellsbox"><div class="wellshd">\u{1F6E2}\uFE0F '+wl+(d.src==="Disposal"?(wl===1?' injection well at this site':' injection wells at this site'):(wl===1?' well on this pad':' wells on this pad'))
       + (d.wsrc?' <span class="wsrc">'+esc(d.wsrc)+' records</span>':'')
-      + (d.operator && d.wsrc?' <span class="wsrc">· operator of record: '+esc(d.operator)+'</span>':'')+'</div><ul class="wellslist">'
+      + (d.operator && d.wsrc && d.src!=="Frac"?' <span class="wsrc">· operator of record: '+esc(d.operator)+'</span>':'')+'</div><ul class="wellslist">'
       + d.wells.map(w=>'<li>'+(w.s?'<span class="wstat'+(w.s==='producing'?' ok':'')+'">'+esc(w.s)+'</span>':'')+'<b>'+esc(w.n)+'</b>'+(w.api?' <span class="wapi">API '+esc(w.api)+'</span>':'')+(w.op?' <span class="wop">'+esc(w.op)+'</span>':'')+'</li>').join("")
       + '</ul></div>';
   }
