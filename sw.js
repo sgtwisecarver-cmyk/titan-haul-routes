@@ -1,12 +1,12 @@
 // Titan Haul Routes service worker — offline support
-const VER = 'titan-v95';
+const VER = 'titan-v96';
 // route maps and the safety video live on their own site (v31.0) so this one publishes fast
 const FILES = 'https://sgtwisecarver-cmyk.github.io/titan-haul-routes-files/';
 const CORE = 'titan-core-' + VER;
 const PDFS = 'titan-pdfs-v1';
 const SHELL = [
   './index.html', './manifest.json', './data/approaches.json', './data/tnavcards.json',
-  './vendor/maplibre-gl-4.7.1.js', './vendor/maplibre-gl-4.7.1.css', './vendor/goatcounter-count.js',
+  './vendor/maplibre-gl-5.24.2.js', './vendor/maplibre-gl-5.24.2.css', './vendor/goatcounter-count.js',
   // the pad cards (v30.6) - keep in step with tools/pads.py FILES
   './data/pads/index.json', './data/pads/ascent.json', './data/pads/eog.json', './data/pads/gulfport.json',
   './data/pads/infinity.json', './data/pads/expand.json', './data/pads/tiburon.json', './data/pads/frac.json',

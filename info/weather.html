@@ -103,11 +103,13 @@ setInterval(tick,1000); tick();
 
 // ===== NWS alerts by geolocation =====
 const alertsEl=document.getElementById('alerts'), locbtn=document.getElementById('locbtn');
+// weather.gov text goes in as plain text, never as page code (v34.1)
+function esc(s){ const t=document.createElement('span'); t.textContent=s==null?'':String(s); return t.innerHTML; }
 function showAlerts(feats, placeNote){
   if(!feats.length){ alertsEl.innerHTML='<span class="none">\u2705 No active alerts'+placeNote+'</span>'; return; }
   alertsEl.innerHTML=feats.map(f=>{
-    const p=f.properties;
-    return '<div class="alert"><b>'+p.event+'</b>'+(p.headline||'')+'<div style="margin-top:4px;font-size:12.5px;opacity:.8">'+(p.instruction? p.instruction.split('\n')[0] : '')+'</div></div>';
+    const p=f.properties||{};
+    return '<div class="alert"><b>'+esc(p.event)+'</b>'+esc(p.headline)+'<div style="margin-top:4px;font-size:12.5px;opacity:.8">'+esc(p.instruction ? String(p.instruction).split('\n')[0] : '')+'</div></div>';
   }).join('');
 }
 function loadAlerts(lat,lon){

@@ -588,7 +588,7 @@ window.TITAN_PADS=(function(){
 let DATA = [];            // the pad cards: data/pads/*.json via TITAN_PADS (<head>), set up in bootData()
 let DATA_READY = false;
 let paintCustTiles = () => {};   // the customer picker's tiles and counts (needs the cards)
-const VERSION = "v34.0 — Dec 2026";
+const VERSION = "v34.1 — Dec 2026";
 // version moved out of header; visible on About page via page source
 
 const LOGOS = {
@@ -1469,7 +1469,7 @@ function trackPad(d){
 // Every pad on the list as a pin (same customer filter and search as the list), the bridges a loaded truck
 // has to watch, and for a picked pad the road Titan trucks really take in (data/approaches.json, from GPS).
 // The map library loads only the first time the map opens, so the list stays as fast as it was.
-const MAPLIB = 'vendor/maplibre-gl-4.7.1';   // self-hosted copy of the npm 4.7.1 dist files (no CDN)
+const MAPLIB = 'vendor/maplibre-gl-5.24.2';   // self-hosted copy of the npm 5.24.2 dist files (no CDN); 5.24.1+ fixes CVE-2026-85061
 const PIN_COLOR = {Ascent:'#3d8bff', EOG:'#22b573', Gulfport:'#a35ee0', Infinity:'#ff7a29', Expand:'#18b7d6',
                    Tiburon:'#e8b100', Frac:'#ff3d00', Disposal:'#6f8aa6', Offload:'#7a4a12'};
 const BRIDGE = [   // by severity v: 0..3
