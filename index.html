@@ -606,7 +606,7 @@ window.TITAN_PADS=(function(){
 let DATA = [];            // the pad cards: data/pads/*.json via TITAN_PADS (<head>), set up in bootData()
 let DATA_READY = false;
 let paintCustTiles = () => {};   // the customer picker's tiles and counts (needs the cards)
-const VERSION = "v34.9 — Dec 2026";
+const VERSION = "v35.0 — Dec 2026";
 // version moved out of header; visible on About page via page source
 
 const LOGOS = {
@@ -1002,7 +1002,9 @@ function body(d){
     h += '<div class="note">No written directions on file — use the route map PDF.</div>';
   }
   if(d.lat && d.lon){
-    if(d.gpsFromWell){
+    if(d.gate && !(TA && TA.entrance)){
+      h += '<div class="warn"><b>&#9888; GPS warning:</b> Navigate stops at <b>'+esc(d.gateat||'the truck entrance')+'</b>, where trucks turn in. The map pin is the pad itself, farther in. From the turn-in, follow the written directions / route map.</div>';
+    } else if(d.gpsFromWell){
       h += '<div class="warn"><b>&#9888; GPS warning:</b> This pin is the <b>wellhead</b> (from ODNR records), <b>not the gate</b> \u2014 the lease-road entrance may be a short distance away. The maps app will <b>NOT</b> follow the approved haul route. Trucks must follow the written directions / route map.</div>';
     } else {
       h += '<div class="warn"><b>&#9888; GPS warning:</b> Navigate opens your maps app to the pad entrance, but GPS will <b>NOT</b> follow the approved haul route. Trucks must follow the written directions / route map.</div>';
@@ -1109,7 +1111,7 @@ function dirUrl(p, wps){
 // (tools/route-miner/gate_test.py), so Navigate ends at the pad, not at a turn Google never announces
 function pinUrl(d){
   const A = APPROACHES[d._id];
-  const p = (A && (A.gate || A.entrance)) ? (A.gate || A.entrance) : [d.lat, d.lon];
+  const p = (A && (A.gate || A.entrance)) ? (A.gate || A.entrance) : (d.gate || [d.lat, d.lon]);   // d.gate (v35.0): the pin is on the wells, Navigate stops at the truck turn-in
   return dirUrl(p, null);
 }
 function bearingDeg(a, b){
@@ -1533,6 +1535,7 @@ function wayGeo(d){
   if(A && A.approaches) A.approaches.forEach(a=>{ if(a.path && a.path.length>1)
     f.push({type:'Feature', geometry:{type:'LineString', coordinates:a.path.map(p=>[p[1],p[0]])}, properties:{}}); });
   if(A && A.entrance) f.push({type:'Feature', geometry:{type:'Point', coordinates:[A.entrance[1],A.entrance[0]]}, properties:{e:1}});
+  else if(d && d.gate) f.push({type:'Feature', geometry:{type:'Point', coordinates:[d.gate[1],d.gate[0]]}, properties:{e:1}});
   return {type:'FeatureCollection', features:f};
 }
 const USGS_SAT = 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/';
