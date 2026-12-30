@@ -588,7 +588,7 @@ window.TITAN_PADS=(function(){
 let DATA = [];            // the pad cards: data/pads/*.json via TITAN_PADS (<head>), set up in bootData()
 let DATA_READY = false;
 let paintCustTiles = () => {};   // the customer picker's tiles and counts (needs the cards)
-const VERSION = "v34.3 — Dec 2026";
+const VERSION = "v34.4 — Dec 2026";
 // version moved out of header; visible on About page via page source
 
 const LOGOS = {
@@ -1997,7 +1997,7 @@ function pathLen(p){ let m = 0; for(let i=1; i<p.length; i++) m += distM(p[i-1][
 // end of that road is cheaper to the pad. -> {line, join_m, legs:[[name, metres]], metres} or null
 // hd (degrees, optional): the way you're driving. Going back the other way costs UTURN_COST more, so a new route
 // carries on ahead unless turning around saves real distance - a loaded truck can't just flip around.
-const UTURN_COST = 5000;
+const UTURN_COST = 5000, STACK_M = 5;
 // v33.4: the nearest point is ON the road, between its points, not the nearest of its points. Interstate pieces have
 // points up to miles apart (half over 250 m), so measuring to points told drivers on I-77 they were off the truck roads.
 // If the nearest road can't reach the pad (a one-way piece that dead-ends in the map), the next nearest is tried.
@@ -2021,6 +2021,17 @@ function tRoute(N, T, me, hd){
   });
   near.sort((x, y)=>x.d - y.d);
   for(const c of near.slice(0, 12)){ const r = tRouteFrom(N, T, hd, c); if(r) return r; }
+  // v34.4 (12/30): I-77 and US 36 by EGO are up to 60 pieces lying on top of each other, and the first 12 can all be
+  // one-way stubs that dead-end ("No truck route from here"). Go on through the ones just as close (STACK_M), never
+  // onto the other side of a divided highway. A spot no truck road leads back from still says so.
+  const runs = c => { const ow = N.links[c.i][7] || 0; return !ow ? null : ow > 0 ? bearing(c.pts[c.k], c.pts[c.k+1]) : bearing(c.pts[c.k+1], c.pts[c.k]); };
+  const way = near.length ? runs(near[0]) : null;
+  for(const c of near.slice(12)){
+    if(c.d > near[0].d + STACK_M) break;
+    const b = runs(c);
+    if(way != null && b != null && Math.abs(turnDeg(way, b)) > 100) continue;
+    const r = tRouteFrom(N, T, hd, c); if(r) return r;
+  }
   return null;
 }
 function tRouteFrom(N, T, hd, best){
