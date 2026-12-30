@@ -116,6 +116,15 @@
   }
   .card b{display:block;margin-bottom:6px;font-size:15px}
   .card p{margin:0;font-size:14.5px;color:#c9cbcf}
+  /* ---- preloads ---- */
+  .pl{display:grid;gap:12px}
+  .pl-intro{margin:0 0 16px}
+  .pl .card b{font-size:17px}
+  .pl ol{margin:0 0 12px;padding-left:20px;font-size:15px}
+  .pl ol li{margin:8px 0}
+  .pl .card p{margin:0 0 10px}
+  .pl .card p.note{margin:12px 0 0;color:var(--mute)}
+  .shift a{color:var(--active)}
   footer{
     margin-top:44px;padding-top:18px;border-top:1px solid var(--line);
     font-family:var(--mono);font-size:11px;letter-spacing:.08em;
@@ -152,6 +161,10 @@
   <div class="shift">
     <span class="dot"></span>
     <p><strong>Clock in first.</strong> The home screen shows <em>Shift in Progress</em> at the bottom with your hours worked and hours left. Tap <strong>End Shift</strong> when you're done for the day — not between loads.</p>
+  </div>
+  <div class="shift">
+    <span class="dot" style="background:var(--active);box-shadow:0 0 0 4px rgba(255,200,0,.15)"></span>
+    <p><strong>Leaving a load on, or broke down loaded?</strong> See <a href="#preload">Preloads</a> before you touch the ticket.</p>
   </div>
   <div class="getapp">
     <div class="getapp-txt">
@@ -226,6 +239,38 @@
       <p>You'll see <strong>Ticket Completed</strong> with the final numbers. Tap <span class="tap">Export Ticket</span> if you need a copy to send, or <span class="tap">Close</span> to go back. Your Completed count on the home screen goes up by one.</p>
     </li>
   </ol>
+  <section class="qa" id="preload">
+    <h3>Preloads</h3>
+    <p class="pl-intro">There are two kinds. In both, the time the load sits between drivers or trucks stays off the ticket.</p>
+    <div class="pl">
+      <div class="card">
+        <span class="num">A &middot; One ticket</span>
+        <b>Load goes back to the yard for the next driver</b>
+        <ol>
+          <li><strong>Driver with the load:</strong> tap <span class="tap">Cancel Ticket</span> at the top right. When it asks why, pick <strong>Preload</strong>.</li>
+          <li><strong>Office:</strong> moves the ticket to the next driver. It will show up in that driver's app.</li>
+          <li><strong>Next driver:</strong> finish the load on that same ticket. Do <strong>not</strong> start a new one.</li>
+        </ol>
+        <p class="note">The office checks that the yard time came off and notes it in the comments.</p>
+      </div>
+      <div class="card">
+        <span class="num">B &middot; Two tickets</span>
+        <b>Truck goes down and the load moves to another truck</b>
+        <ol>
+          <li><strong>Write down the time the truck broke down.</strong> Call dispatch. If there is any chance of a spill, call the yard manager too.</li>
+          <li><strong>End the first ticket as a preload.</strong> Tap <span class="tap">Cancel Ticket</span> at the top right and pick <strong>Preload</strong>. The end time is when the truck broke down, not when help arrived.</li>
+          <li><strong>Transfer the load</strong> to the second truck. Write down the time the transfer finished.</li>
+          <li><strong>Start a separate unload ticket</strong> for the driver taking the load. The start time is when the transfer finished.</li>
+          <li><strong>Add the comment below to the preload ticket</strong> so billing can match the two.</li>
+        </ol>
+        <p><strong>Preload ticket</strong> (driver of the truck that went down): starts as normal, ends when the truck broke down.</p>
+        <p><strong>Unload ticket</strong> (driver taking the load): starts once the load is transferred, ends as normal.</p>
+        <p>The time between the breakdown and the end of the transfer stays off both tickets.</p>
+        <p class="note"><strong>Comment for the preload ticket:</strong><br><span class="fld">Truck ___ broke down at ___. Ticket ended. Load transferred to truck ___. See BOL ticket # ___.</span><br>The BOL ticket number is the one on the new unload ticket.</p>
+      </div>
+    </div>
+    <p class="note">Don't see <strong>Cancel Ticket</strong>? Tap the 3 dots at the top right and use <strong>End Ticket</strong>.</p>
+  </section>
   <section class="qa">
     <h3>Quick answers</h3>
     <div class="cards">
