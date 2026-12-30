@@ -588,7 +588,7 @@ window.TITAN_PADS=(function(){
 let DATA = [];            // the pad cards: data/pads/*.json via TITAN_PADS (<head>), set up in bootData()
 let DATA_READY = false;
 let paintCustTiles = () => {};   // the customer picker's tiles and counts (needs the cards)
-const VERSION = "v34.2 — Dec 2026";
+const VERSION = "v34.3 — Dec 2026";
 // version moved out of header; visible on About page via page source
 
 const LOGOS = {
@@ -1905,7 +1905,10 @@ const TNAV_CARDS = new Set(['disposal-ego-mozena-1', 'disposal-clearwater-3', 'e
   'gulfport-arnold-haul-route',
   // v33.6 (Rick 12/9): Ayers by hand - 216 trips, median 83-88%; misses only from Clearwater 3, where drivers split
   // I-77 N > US 22 (44) vs SR 285 Wintergreen Rd (27) and the route takes SR 285. Every road on it is one trucks drive.
-  'ascent-ayers']);
+  'ascent-ayers',
+  // v34.3 (Rick 12/30): Jackalope by hand - 30 trucks confirm its RUMA way in (Speck > Martha > Titus > Lodge > Cox), but
+  // the weekly test failed it 0/27 only because trucks arrive on McLaughlin Lane, the pad's own lane, a named local road.
+  'ascent-jackalope']);
 let TNET = null, TNETLOAD = null, TTREE = null, TGEO = null, TNAV_ID = null, TNAV_AUTO = null;
 // v33.5 (Rick 11/28): pads whose way in is CONFIRMED - 5 different trucks came in the same roads, on the pad's RUMA
 // route, in the last 90 days (a lease road straight off a state / US route / interstate needs no RUMA); interstates,
