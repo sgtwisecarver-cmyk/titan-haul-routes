@@ -416,6 +416,20 @@ window.TITAN_PADS=(function(){
   .mvtog{position:relative; width:54px; height:32px; flex:0 0 auto; border-radius:16px; border:0; cursor:pointer; background:var(--line);}
   .mvtog::after{content:""; position:absolute; top:3px; left:3px; width:26px; height:26px; border-radius:50%; background:#fff; transition:left .15s;}
   .mvtog[aria-pressed="true"]{background:var(--cyan);} .mvtog[aria-pressed="true"]::after{left:25px;}
+  .mvgrp{display:flex; align-items:center; gap:8px; margin:16px 0 8px;} .mvgrp b{flex:1 1 auto; font-size:15.5px;}
+  .mvgrp button,.mvnote button{min-height:40px; padding:0 12px; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--cyan-ink); font:inherit; font-size:14px; font-weight:700; cursor:pointer;}
+  .mvlays{display:grid; grid-template-columns:1fr 1fr; gap:8px;} .mvlays.one{grid-template-columns:1fr;}
+  .mvlay{display:flex; align-items:center; gap:10px; min-height:48px; padding:6px 10px; text-align:left; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--dim); font:inherit; cursor:pointer;}
+  .mvlay span{flex:1 1 auto; min-width:0; font-size:14.5px; font-weight:700; line-height:1.2;} .mvlay small{display:block; font-weight:400; font-size:12.5px; color:var(--dim); margin-top:1px;}
+  .mvlay i{flex:0 0 auto; width:14px; height:14px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.35); opacity:.35;}
+  .mvlay i.dia{border-radius:2px; width:12px; height:12px; margin:0 1px; transform:rotate(45deg);}
+  .mvlay em{flex:0 0 auto; width:22px; height:22px; border-radius:6px; border:2px solid var(--dim); font:700 15px/18px var(--font-body, inherit); font-style:normal; text-align:center;}
+  .mvlay[aria-pressed="true"]{background:var(--card2); color:var(--text); border-color:var(--cyan);} .mvlay[aria-pressed="true"] i{opacity:1;}
+  .mvlay[aria-pressed="true"] em{background:var(--cyan); border-color:var(--cyan); color:#04121f;} .mvlay[aria-pressed="true"] em::after{content:"\2713";}
+  .mvlay:disabled{opacity:.45; cursor:default;}
+  .mvnote{display:flex; align-items:center; gap:10px; margin:12px 0 4px; padding:10px 12px; border-radius:10px; background:var(--card2); font-size:14px; line-height:1.35;} .mvnote span{flex:1 1 auto;} .mvnote button{flex:0 0 auto;}
+  .mvnote[hidden],.mvgrp[hidden],.mvlays[hidden]{display:none;}
+  .mvoff{display:inline-block; min-width:20px; margin-left:6px; padding:0 5px; border-radius:10px; background:#ffc93c; color:#1d1500; font-size:12.5px; line-height:20px; font-weight:700; text-align:center;} .mvoff[hidden]{display:none;}
   .mvkey{display:grid; grid-template-columns:auto 1fr; gap:7px 10px; align-items:center; font-size:13.5px; margin-top:8px;}
   .mvkey i{width:14px; height:14px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.35);}
   .mvkey i.ln{width:24px; height:6px; border-radius:3px; border:0; background:#1f7cff; box-shadow:0 0 0 2px #fff;}
@@ -557,7 +571,7 @@ window.TITAN_PADS=(function(){
   <div class="mvtop">
     <button id="mapClose" class="mvbtn" type="button" aria-label="Back to the list">&#8249; List</button>
     <div class="mvtitle"><b>Map</b><span id="mapCount"></span></div>
-    <button id="mapLayersBtn" class="mvbtn" type="button" aria-haspopup="dialog">Layers</button>
+    <button id="mapLayersBtn" class="mvbtn" type="button" aria-haspopup="dialog">Layers<span id="mapOff" class="mvoff" hidden></span></button>
   </div>
   <div id="mapMsg" class="mvmsg">Loading map&hellip;</div>
   <div id="offRoute" hidden role="alert" aria-live="assertive"><b>&#9888; OFF THE TRUCK ROUTE</b><span id="offRouteTxt">Get back on the blue line when it&rsquo;s safe.</span></div>
@@ -569,7 +583,11 @@ window.TITAN_PADS=(function(){
     <div class="mvhead"><span class="mvname" style="font-size:20px">Map layers</span><button class="x" type="button" data-close aria-label="Close">&#10005;</button></div>
     <div class="mvrow"><span>Map<small>Satellite: the pad from above</small></span>
       <div class="seg" id="mapStyleSeg" role="group" aria-label="Map style"><button type="button" data-sat="0">Street</button><button type="button" data-sat="1">Satellite</button></div></div>
-    <div class="mvrow"><span>Bridge weight limits<small>Closed, posted and under-rated bridges</small></span><button id="mapBrTog" class="mvtog" type="button" aria-label="Show bridge weight limits"></button></div>
+    <div class="mvnote" id="mapLayNote" hidden><span></span><button type="button" id="mapLayFree">Clear filter</button></div>
+    <div class="mvgrp" id="mapPadGrp"><b>Pads and sites</b><button type="button" data-lays="all">All</button><button type="button" data-lays="none">None</button></div>
+    <div class="mvlays" id="mapPadLays" role="group" aria-label="Pads and sites to show"></div>
+    <div class="mvrow" style="margin-top:8px"><span>Bridge weight limits<small>Closed, posted and under-rated bridges</small></span><button id="mapBrTog" class="mvtog" type="button" aria-label="Show bridge weight limits"></button></div>
+    <div class="mvlays one" id="mapBrLays" role="group" aria-label="Bridges to show" style="margin:10px 0 4px"></div>
     <div class="mvrow"><span>Pad names<small>Names on the pins when zoomed in</small></span><button id="mapLblTog" class="mvtog" type="button" aria-label="Show pad names"></button></div>
     <div class="mvrow"><span>Off-route sound<small>A beep when you leave the blue truck route (the warning always shows and vibrates)</small></span><button id="mapSndTog" class="mvtog" type="button" aria-label="Beep when off the truck route"></button></div>
     <div class="mvhead" style="margin-top:14px"><b>Offline maps</b></div>
@@ -588,7 +606,7 @@ window.TITAN_PADS=(function(){
 let DATA = [];            // the pad cards: data/pads/*.json via TITAN_PADS (<head>), set up in bootData()
 let DATA_READY = false;
 let paintCustTiles = () => {};   // the customer picker's tiles and counts (needs the cards)
-const VERSION = "v34.7 — Dec 2026";
+const VERSION = "v34.8 — Dec 2026";
 // version moved out of header; visible on About page via page source
 
 const LOGOS = {
@@ -1480,6 +1498,9 @@ const BRIDGE = [   // by severity v: 0..3
 const OHIO_BOX = [[-82.4, 39.1], [-79.9, 41.0]];
 let MAP = null, MAPLOAD = null, MAPSEL = null, BRIDGES = null, MAPFOCUS = null;
 let MAPSAT = lsGet('titan_mapsat', false), MAPBR = lsGet('titan_mapbridges', true), MAPLBL = lsGet('titan_maplabels', true);
+// v34.8 (Rick 12/30): each kind of pin is a switch in Layers. Only what's turned OFF is saved, so a new customer shows by itself.
+// keys: "s:EOG" = that customer / Frac / Disposal / Offload, "alert" = the red road-alert ring, "b:0".."b:3" = bridge band
+const MAPHIDE = new Set([].concat(lsGet('titan_maphide', [])));
 const mapEl = document.getElementById('mapview'), mapMsg = document.getElementById('mapMsg');
 const mapSheet = document.getElementById('mapSheet'), mapLayers = document.getElementById('mapLayers');
 function padPoint(d){
@@ -1494,6 +1515,10 @@ function mapHits(){
   if(!hits.length && toks.length) hits = DATA.filter(d => inSrc(d) && toks.every(t => d._k.includes(t) || fuzzyHas(d, t)));
   return hits;
 }
+// a customer picked on the list always shows, and so does the pad you picked, even with its kind turned off
+const mapShown = d => srcFilter===d.src || d===MAPSEL || !MAPHIDE.has('s:'+d.src);
+const oneSrc = () => srcFilter!=="ALL" && srcFilter!=="ALERTS";
+const bridgeBands = () => ['in', ['get','v'], ['literal', [0,1,2,3].filter(v=>!MAPHIDE.has('b:'+v))]];
 function padsGeo(hits){
   return {type:'FeatureCollection', features: hits.map(d=>{ const p=padPoint(d); return p && {type:'Feature',
     geometry:{type:'Point', coordinates:p},
@@ -1552,7 +1577,7 @@ function addOverlays(){
   const font = ['Noto Sans Bold'];
   addSrc(m, 'way', {type:'geojson', data:wayGeo(MAPSEL)});
   addSrc(m, 'bridges', {type:'geojson', data:bridgesGeo()});
-  addSrc(m, 'pads', {type:'geojson', data:padsGeo(mapHits())});
+  addSrc(m, 'pads', {type:'geojson', data:padsGeo(mapHits().filter(mapShown))});
   addLyr(m, {id:'way-case', type:'line', source:'way', filter:['==','$type','LineString'], layout:{'line-cap':'round','line-join':'round'},
               paint:{'line-color':'#ffffff', 'line-width':['interpolate',['linear'],['zoom'],10,5,16,11]}});
   addLyr(m, {id:'way', type:'line', source:'way', filter:['==','$type','LineString'], layout:{'line-cap':'round','line-join':'round'},
@@ -1576,11 +1601,11 @@ function addOverlays(){
     if(v===3){ g.strokeStyle = '#ffffff'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(12,12); g.lineTo(24,24); g.moveTo(24,12); g.lineTo(12,24); g.stroke(); }
     m.addImage(id, g.getImageData(0, 0, S, S), {pixelRatio:2});
   });
-  addLyr(m, {id:'bridges', type:'symbol', source:'bridges', minzoom:8,
+  addLyr(m, {id:'bridges', type:'symbol', source:'bridges', minzoom:8, filter:bridgeBands(),
               layout:{visibility: MAPBR ? 'visible' : 'none', 'icon-image':['concat','brg',['to-string',['get','v']]],
                       'icon-size':['interpolate',['linear'],['zoom'],8,.7,12,1.1,16,1.4], 'icon-allow-overlap':true,
                       'symbol-sort-key':['get','v']}});
-  addLyr(m, {id:'pads-alert', type:'circle', source:'pads', filter:['==',['get','a'],1],
+  addLyr(m, {id:'pads-alert', type:'circle', source:'pads', filter:['==',['get','a'],1], layout:{visibility: MAPHIDE.has('alert') ? 'none' : 'visible'},
               paint:{'circle-radius':['interpolate',['linear'],['zoom'],6,7,12,13,16,16], 'circle-color':'rgba(255,40,40,.18)',
                      'circle-stroke-color':'#ff2828', 'circle-stroke-width':2.5}});
   addLyr(m, {id:'pads', type:'circle', source:'pads',
@@ -1597,12 +1622,12 @@ function addOverlays(){
 }
 function refreshPads(){
   if(!MAP || !MAP.getSource('pads')) return 0;
-  const hits = mapHits(), g = padsGeo(hits);
+  const hits = mapHits(), g = padsGeo(hits.filter(mapShown)), off = hits.filter(d=>!mapShown(d) && padPoint(d)).length;
   MAP.getSource('pads').setData(g);
   const one = g.features.length===1;
   const what = srcFilter==="ALERTS" ? (one?'pad':'pads')+' with a road alert' : srcFilter==="Frac" ? 'active frac'+(one?'':'s')
              : srcFilter==="Disposal" ? 'disposal site'+(one?'':'s') : srcFilter==="Offload" ? 'oil offload'+(one?'':'s') : (srcFilter!=="ALL" ? srcFilter+' ' : '')+(one?'pad':'pads');
-  document.getElementById('mapCount').textContent = g.features.length.toLocaleString()+' '+what+(qEl.value.trim() ? ' matching “'+qEl.value.trim()+'”' : '');
+  document.getElementById('mapCount').textContent = g.features.length.toLocaleString()+' '+what+(qEl.value.trim() ? ' matching “'+qEl.value.trim()+'”' : '') + (off ? ' · '+off.toLocaleString()+' hidden' : '');
   return g;
 }
 function fitTo(g){
@@ -1628,6 +1653,7 @@ function selectPad(d, fly){
   MAPSEL = d; mapLayers.hidden = true; wakeAudio();
   if(routeWays(d).length && MEWATCH === null && navigator.permissions && navigator.geolocation)   // a truck route: follow along if location is already allowed
     navigator.permissions.query({name:'geolocation'}).then(st=>{ if(st.state==='granted' && !mapEl.hidden && MAPSEL===d) watchMe(); }).catch(()=>{}); document.getElementById('mapLayersBtn').classList.remove('on');
+  if(MAPHIDE.size) refreshPads();   // a picked pad shows even when its kind is off
   if(MAP && MAP.getSource('way')){ MAP.getSource('way').setData(wayGeo(d)); MAP.setFilter('pads-sel', ['==',['get','id'],d._id]); }
   const A = APPROACHES[d._id], ways = A && A.approaches ? A.approaches.filter(a=>a.path && a.path.length>1) : [];
   const p = padPoint(d);
@@ -1660,7 +1686,7 @@ function selectPad(d, fly){
   }
 }
 function showBridge(b){
-  MAPSEL = null; clearTnav();
+  MAPSEL = null; clearTnav(); if(MAPHIDE.size) refreshPads();
   if(MAP && MAP.getSource('way')){ MAP.getSource('way').setData(wayGeo(null)); MAP.setFilter('pads-sel', ['==',['get','id'],'']); }
   const L = BRIDGE[b.v], rows = [];
   if(b.on) rows.push(['Carries', b.on]);
@@ -1691,11 +1717,36 @@ function paintMapUI(){
   document.getElementById('mapBrTog').setAttribute('aria-pressed', String(MAPBR));
   document.getElementById('mapLblTog').setAttribute('aria-pressed', String(MAPLBL));
   document.getElementById('mapSndTog').setAttribute('aria-pressed', String(OFFSOUND));
-  document.getElementById('mapKey').innerHTML =
-      CUSTOMERS.concat(['Frac','Disposal','Offload']).filter(s=>DATA.some(d=>d.src===s)).map(s=>'<i style="background:'+escAttr(PIN_COLOR[s]||'#888')+'"></i><span>'+esc(s==='Frac'?'Active frac':s==='Offload'?'Oil offload':s)+'</span>').join('')
-    + '<i style="background:transparent;border-color:#ff2828;border-width:3px"></i><span>Road alert on the route</span>'
-    + '<i class="ln"></i><span>Truck way in (from Titan truck GPS) &mdash; pick a pad</span>'
-    + BRIDGE.slice().reverse().map(b=>'<i class="dia" style="background:'+escAttr(b.c)+(b.c==='#111111'?';border-color:#ff3b3b':'')+'"></i><span>Bridge: '+esc(b.t)+'</span>').join('');
+  paintLayers();
+  document.getElementById('mapKey').innerHTML = '<i class="ln"></i><span>Truck way in (from Titan truck GPS) &mdash; pick a pad</span>';
+}
+const LAYNAME = {Frac:'Fracs', Disposal:'Disposal', Offload:'Oil offload'}, LAYUNIT = {Frac:'active', Disposal:'sites', Offload:'sites'};
+const padKinds = () => CUSTOMERS.concat(['Frac','Disposal','Offload']).filter(s=>DATA.some(d=>d.src===s));
+function layBtn(key, on, mark, name, sub, dis){
+  return '<button type="button" class="mvlay" data-lay="'+escAttr(key)+'" aria-pressed="'+on+'"'+(dis?' disabled':'')+'>'+mark+'<span>'+esc(name)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><em aria-hidden="true"></em></button>';
+}
+function paintLayers(){
+  const one = oneSrc(), q = qEl.value.trim(), note = document.getElementById('mapLayNote'), n = {};
+  DATA.forEach(d=>{ if(padPoint(d)) n[d.src] = (n[d.src]||0)+1; });
+  // the list's own filter and search also decide what's on the map: say so, with one tap to clear it
+  note.hidden = !(srcFilter!=="ALL" || q);
+  note.firstElementChild.textContent = 'Your list is set to '+[srcFilter==="ALERTS" ? 'road alerts' : one ? (LAYNAME[srcFilter]||srcFilter) : '', q ? '“'+q+'”' : ''].filter(Boolean).join(' and ')+', so the map only shows those.';
+  document.getElementById('mapPadGrp').hidden = document.getElementById('mapPadLays').hidden = one;
+  document.getElementById('mapPadLays').innerHTML = padKinds().map(s=>layBtn('s:'+s, !MAPHIDE.has('s:'+s), '<i style="background:'+escAttr(PIN_COLOR[s]||'#888')+'"></i>', LAYNAME[s]||s, (n[s]||0).toLocaleString()+' '+(LAYUNIT[s]||'pads'))).join('')
+    + layBtn('alert', !MAPHIDE.has('alert'), '<i style="background:transparent;border-color:#ff2828;border-width:3px"></i>', 'Road alerts', 'Red ring');
+  document.getElementById('mapBrLays').innerHTML = BRIDGE.map((b,v)=>layBtn('b:'+v, !MAPHIDE.has('b:'+v), '<i class="dia" style="background:'+escAttr(b.c)+(v===3?';border-color:#ff3b3b':'')+'"></i>', b.t, b.s, !MAPBR)).reverse().join('');
+  paintOffBadge();
+}
+function paintOffBadge(){
+  const k = (oneSrc() ? [] : padKinds().map(s=>'s:'+s)).concat('alert', MAPBR ? ['b:0','b:1','b:2','b:3'] : []).filter(x=>MAPHIDE.has(x)).length + (MAPBR ? 0 : 1);
+  const el = document.getElementById('mapOff'); el.hidden = !k; el.textContent = k;
+  document.getElementById('mapLayersBtn').setAttribute('aria-label', 'Layers'+(k ? ', '+k+' turned off' : ''));
+}
+function applyLayers(){
+  lsSet('titan_maphide', [...MAPHIDE]);
+  if(MAP && MAP.getLayer('bridges')) MAP.setFilter('bridges', bridgeBands());
+  if(MAP && MAP.getLayer('pads-alert')) MAP.setLayoutProperty('pads-alert', 'visibility', MAPHIDE.has('alert') ? 'none' : 'visible');
+  refreshPads();
 }
 function openMap(focus){
   MAPFOCUS = focus || null;
@@ -1798,6 +1849,19 @@ document.getElementById('mapStyleSeg').addEventListener('click', e=>{
   const sat = b.dataset.sat==='1'; if(sat===MAPSAT) return;
   MAPSAT = sat; lsSet('titan_mapsat', sat); paintMapUI();
   if(MAP){ MAP.setStyle(mapStyle(), {diff:false}); MAP._titanTheme = effTheme(); }
+});
+mapLayers.addEventListener('click', e=>{
+  const b = e.target.closest('[data-lay]'), g = e.target.closest('[data-lays]');
+  if(b){   // flip this one button in place, so the keyboard focus and the scroll stay put
+    const k = b.dataset.lay, on = MAPHIDE.has(k); on ? MAPHIDE.delete(k) : MAPHIDE.add(k);
+    b.setAttribute('aria-pressed', String(on)); paintOffBadge(); applyLayers();
+  } else if(g){
+    padKinds().forEach(s=> g.dataset.lays==='all' ? MAPHIDE.delete('s:'+s) : MAPHIDE.add('s:'+s));
+    paintLayers(); applyLayers();
+  }
+});
+document.getElementById('mapLayFree').addEventListener('click', ()=>{   // for now only: this phone's saved customer stays saved
+  qEl.value = ''; setFilter('ALL', false); paintLayers(); refreshPads();
 });
 document.getElementById('mapBrTog').addEventListener('click', ()=>{
   MAPBR = !MAPBR; lsSet('titan_mapbridges', MAPBR); paintMapUI(); loadBridges();
