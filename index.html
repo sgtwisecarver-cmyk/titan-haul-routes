@@ -606,7 +606,7 @@ window.TITAN_PADS=(function(){
 let DATA = [];            // the pad cards: data/pads/*.json via TITAN_PADS (<head>), set up in bootData()
 let DATA_READY = false;
 let paintCustTiles = () => {};   // the customer picker's tiles and counts (needs the cards)
-const VERSION = "v35.1 — Dec 2026";
+const VERSION = "v35.2 — Dec 2026";
 // version moved out of header; visible on About page via page source
 
 const LOGOS = {
@@ -931,14 +931,14 @@ function body(d){
   h += '<div class="btnrow top">';
   const TA = APPROACHES[d._id];
   if((d.lat && d.lon) || (TA && TA.entrance)){
-    h += '<a class="btn nav" target="_blank" rel="noopener" href="'+escAttr(pinUrl(d))+'">\u{1F9ED} Navigate</a>';
+    h += '<a class="btn nav" target="_blank" rel="noopener" href="'+escAttr(pinUrl(d))+'">'+navLabel(d)+'</a>'+stageNote(d);
     if(IS_APPLE)
       h += '<div class="mapsapp">Opens in <button type="button" data-app="google"'+(mapsApp()==='google'?' class="on"':'')+'>Google Maps</button>'
          + '<button type="button" data-app="apple"'+(mapsApp()==='apple'?' class="on"':'')+'>Apple Maps</button></div>';
-    if(TA && TA.approaches && TA.approaches.length)
+    if(TA && TA.approaches && TA.approaches.length && !d.stage)
       h += '<div class="navnote">\u{1F69A} Truck route on file \u2014 Navigate adds waypoints so your maps app follows the road trucks use into this pad.</div>';
     // v32.8: the truck route + voice was only on the map pop-up; Rick looked on the card first (11/25)
-    if(TNAV_CARDS.has(d._id))
+    if(TNAV_CARDS.has(d._id) && !d.stage)
       h += '<button type="button" class="btn pdf mapcardbtn tnavcardbtn">\u{1F69A} Truck route + voice directions</button>';
     h += '<button type="button" class="btn pdf mapcardbtn">\u{1F5FA}\ufe0f Show on map'+(TA && TA.approaches && TA.approaches.length ? ' \u00b7 truck way in' : '')+'</button>';
   }
@@ -1002,7 +1002,9 @@ function body(d){
     h += '<div class="note">No written directions on file — use the route map PDF.</div>';
   }
   if(d.lat && d.lon){
-    if(d.gate && !(TA && TA.entrance)){
+    if(d.stage){
+      h += '<div class="warn"><b>&#9888; GPS warning:</b> Navigate goes to <b>'+esc(d.stageat||'staging')+'</b>, not to the '+esc(padShort(d))+'. The map pin is the '+esc(padShort(d))+'. When you are sent over from staging, follow the written directions / route map. GPS will <b>NOT</b> follow the approved haul route.</div>';
+    } else if(d.gate && !(TA && TA.entrance)){
       h += '<div class="warn"><b>&#9888; GPS warning:</b> Navigate stops at <b>'+esc(d.gateat||'the truck entrance')+'</b>, where trucks turn in. The map pin is the pad itself, farther in. From the turn-in, follow the written directions / route map.</div>';
     } else if(d.gpsFromWell){
       h += '<div class="warn"><b>&#9888; GPS warning:</b> This pin is the <b>wellhead</b> (from ODNR records), <b>not the gate</b> \u2014 the lease-road entrance may be a short distance away. The maps app will <b>NOT</b> follow the approved haul route. Trucks must follow the written directions / route map.</div>';
@@ -1109,7 +1111,12 @@ function dirUrl(p, wps){
 // the gate trucks actually use (data/approaches.json, from GPS) beats the card pin, which is often the wellhead.
 // A.gate (v32.0, Rick 11/15): Google drives our trucks' lease road past that turn-off to the pad's edge
 // (tools/route-miner/gate_test.py), so Navigate ends at the pad, not at a turn Google never announces
+// d.stage (v35.2): the plan sends every truck to staging first, so Navigate ends there, never at the pad
+const padShort = d => d.pad.replace(/\s+Frac\b.*$/, '');
+const stageNote = d => d.stage ? '<div class="navnote" style="flex-basis:100%"><b>Navigate takes you to '+esc(d.stageat||'staging')+' first, not to the '+esc(padShort(d))+'.</b></div>' : '';
+const navLabel = d => '\u{1F9ED} Navigate' + (d.stage ? ' to staging' : '');
 function pinUrl(d){
+  if(d.stage) return dirUrl(d.stage, null);
   const A = APPROACHES[d._id];
   const p = (A && (A.gate || A.entrance)) ? (A.gate || A.entrance) : (d.gate || [d.lat, d.lon]);   // d.gate (v35.0): the pin is on the wells, Navigate stops at the truck turn-in
   return dirUrl(p, null);
@@ -1203,7 +1210,7 @@ function truckNav(d, btn, bodyEl){
     }
     openMaps(url);
   });
-  if(!(A && A.approaches && A.approaches.length) || !navigator.geolocation){ launch(plain, null); return; }
+  if(d.stage || !(A && A.approaches && A.approaches.length) || !navigator.geolocation){ launch(plain, null); return; }
   const label = btn.innerHTML; btn.textContent = '\u{1F9ED} Locating\u2026';
   navigator.geolocation.getCurrentPosition(
     pos=>{ btn.innerHTML = label; const me=[pos.coords.latitude, pos.coords.longitude], a=pickApproach(A, me);
@@ -1669,10 +1676,10 @@ function selectPad(d, fly){
   alertsFor(d).forEach(a=>{ h += '<div class="alertbox" style="margin-top:10px">\u{1F6A7} <b>ROAD ALERT:</b> '+esc(a)+'</div>'; });
   if(ways.length) h += '<div class="mvline way"><i></i><span><b>Blue line:</b> the road Titan trucks use into this pad'
                      + (ways.length>1 ? ' ('+ways.length+' ways in)' : '')+', from truck GPS. The written haul route on the card rules.</span></div>';
-  h += '<div class="btnrow"><a class="btn nav" target="_blank" rel="noopener" href="'+escAttr(pinUrl(d))+'">\u{1F9ED} Navigate</a>'
+  h += '<div class="btnrow"><a class="btn nav" target="_blank" rel="noopener" href="'+escAttr(pinUrl(d))+'">'+navLabel(d)+'</a>'+stageNote(d)
      + '<button type="button" class="btn pdf mvcard">\u{1F4CB} Route card</button>'
-     + (TNAV_CARDS.has(d._id) ? '<button type="button" class="btn pdf tnavb">\u{1F69A} Truck route from here</button>' : '')
-     + '</div>' + (TNAV_CARDS.has(d._id) ? '<div class="tnavinfo"></div>' : '');
+     + (TNAV_CARDS.has(d._id) && !d.stage ? '<button type="button" class="btn pdf tnavb">\u{1F69A} Truck route from here</button>' : '')
+     + '</div>' + (TNAV_CARDS.has(d._id) && !d.stage ? '<div class="tnavinfo"></div>' : '');
   mapSheet.innerHTML = h; mapSheet.hidden = false; mapSheet.scrollTop = 0;
   const tb = mapSheet.querySelector('.tnavb');
   if(tb) tb.addEventListener('click', ()=>truckRoute(d, tb, mapSheet.querySelector('.tnavinfo')));
